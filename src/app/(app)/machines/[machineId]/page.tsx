@@ -9,13 +9,14 @@ import { RepairLog, ServiceCenterPanel, movementLog } from "@/components/service
 import { ContractBadge, StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { contractLifecycleStatus } from "@/lib/coverage";
 import { isEngineerActive } from "@/lib/engineers";
 import { isAdmin } from "@/lib/permissions";
 import { isOpenServiceCenterMovement } from "@/lib/service-center";
 import { returnMachineToServiceCenter } from "@/lib/service-center-actions";
 import { dataService } from "@/lib/turso/service";
-import { formatDate, todayKey } from "@/lib/utils";
+import { formatDate, todayKey, unitsLabel } from "@/lib/utils";
 
 export default async function MachineDetailPage({ params }: { params: Promise<{ machineId: string }> }) {
   const { machineId } = await params;
@@ -56,16 +57,22 @@ export default async function MachineDetailPage({ params }: { params: Promise<{ 
         <div className="min-w-0">
           <p className="text-sm text-fg-3">{customer?.NameOfCustomer || machine.NameOfCustomer || "Institution not linked"}</p>
           <h1 className="mt-1 text-2xl font-medium text-fg">{[machine.Brand, machine.Model].filter(Boolean).join(" ") || "Machine"}</h1>
-          <p className="mt-1 font-mono text-xs text-fg-3">
-            S.N. {machine.SerialNumber || "not set"}
-            {machine.Department ? <span className="font-sans"> · {machine.Department}</span> : null}
+          <p className="mt-1 text-xs text-fg-3">
+            {unitsLabel(machine.Units)}
+            {machine.Department ? <span> · {machine.Department}</span> : null}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <BackButton fallback="/machines" />
           {userIsAdmin && !openMovement ? (
-            <ActionForm action={returnMachineToServiceCenter} confirmText="Move this machine to the service center?">
+            <ActionForm action={returnMachineToServiceCenter} confirmText="Move to the service center?" className="flex items-center gap-2">
               <input type="hidden" name="installationId" value={id} />
+              {Number(machine.Units) > 1 ? (
+                <label className="flex items-center gap-2 text-sm text-fg-2">
+                  Units
+                  <Input name="units" type="number" inputMode="numeric" min="1" max={machine.Units} step="1" defaultValue="1" required className="w-20" />
+                </label>
+              ) : null}
               <SubmitButton variant="secondary" pendingText="Moving">
                 Send to service center
               </SubmitButton>

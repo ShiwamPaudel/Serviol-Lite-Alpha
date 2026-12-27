@@ -61,7 +61,6 @@ export async function POST(request: Request) {
     InstallationID: machine.InstallationID || machine.MachineID,
     NameOfCustomer: machine.NameOfCustomer ?? "",
     Model: machine.Model,
-    SerialNumber: machine.SerialNumber,
     ContractStart: toDateInputValue(start),
     ContractEnd: toDateInputValue(contractEnd),
     RenewalYears: String(renewalYears),

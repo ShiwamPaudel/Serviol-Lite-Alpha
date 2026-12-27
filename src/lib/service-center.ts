@@ -1,13 +1,14 @@
 import type { Machine, ServiceCenterMovement, ServiceCenterTask } from "@/types/service";
+import { unitsLabel } from "@/lib/utils";
 
 export const SERVICE_CENTER_STATUS = "In Service Center";
 export const SERVICE_CENTER_UNDER_REPAIR_STATUS = "Under Repair";
 export const SERVICE_CENTER_REPAIRED_STATUS = "Repaired";
 export const SERVICE_CENTER_DEPLOYED_STATUS = "Deployed";
 
-export function machineLabel(machine?: Pick<Machine, "DeviceName" | "Model" | "SerialNumber">) {
+export function machineLabel(machine?: Pick<Machine, "DeviceName" | "Model" | "Units">) {
   if (!machine) return "Machine";
-  return [machine.DeviceName, machine.Model, machine.SerialNumber].filter(Boolean).join(" - ") || "Machine";
+  return [machine.DeviceName, machine.Model, unitsLabel(machine.Units)].filter(Boolean).join(" - ") || "Machine";
 }
 
 export function isOpenServiceCenterMovement(movement: ServiceCenterMovement) {

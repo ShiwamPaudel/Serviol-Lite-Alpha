@@ -6,7 +6,7 @@ export const metadata = { title: "New institution" };
 export default function NewCustomerPage() {
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title="New institution" description="Service reports are emailed to the addresses here; SMS alerts go to the mobile number." />
+      <PageHeader title="New institution" description="SMS alerts go to the mobile number." />
       <CustomerForm />
     </div>
   );

@@ -1,11 +1,11 @@
-const CACHE_NAME = "serviol-v1";
+const CACHE_NAME = "serviol-lite-v1";
 
 const OFFLINE_HTML = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Serviol is offline</title>
+<title>Serviol Lite is offline</title>
 <style>
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f7f9;color:#111827;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding:24px}
 main{max-width:22rem;text-align:center}
@@ -145,7 +145,7 @@ self.addEventListener("push", (event) => {
     payload = { body: event.data ? event.data.text() : "" };
   }
 
-  const title = payload.title || "Serviol";
+  const title = payload.title || "Serviol Lite";
   const options = {
     body: payload.body || "You have a new alert.",
     icon: "/icons/icon-192.png",

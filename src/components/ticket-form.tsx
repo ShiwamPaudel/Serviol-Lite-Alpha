@@ -14,7 +14,7 @@ import { SelectNative } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { isBreakdownServiceType, serviceTypes } from "@/lib/constants";
 import { assignableEngineers, engineerOptionLabel } from "@/lib/engineers";
-import { cn, formatDate, todayKey } from "@/lib/utils";
+import { cn, formatDate, todayKey, unitsLabel } from "@/lib/utils";
 import type { Customer, Engineer, Machine, Ticket } from "@/types/service";
 
 const schema = z.object({
@@ -113,7 +113,7 @@ export function TicketForm({
               <option value="">{customerId && !customerMachines.length ? "No machines at this institution" : "Choose machine"}</option>
               {customerMachines.map((machine) => (
                 <option key={machine.MachineID} value={machine.MachineID}>
-                  {[machine.Model || machine.DeviceName, machine.SerialNumber, machine.Department].filter(Boolean).join(" · ")}
+                  {[machine.Model || machine.DeviceName, unitsLabel(machine.Units), machine.Department].filter(Boolean).join(" · ")}
                 </option>
               ))}
             </SelectNative>
@@ -185,7 +185,7 @@ export function TicketForm({
         {selectedMachine ? (
           <dl className="mt-4 grid gap-4">
             <Detail label="Device">{[selectedMachine.Brand, selectedMachine.Model].filter(Boolean).join(" ")}</Detail>
-            <Detail label="Serial number">{selectedMachine.SerialNumber || "Not set"}</Detail>
+            <Detail label="Units">{selectedMachine.Units}</Detail>
             <Detail label="Coverage">{selectedMachine.ContractType}</Detail>
             <Detail label="Warranty until">{formatDate(selectedMachine.WarrantyExpiry)}</Detail>
             <Detail label="Institution phone">{selectedCustomer?.Phone || "Not set"}</Detail>

@@ -68,7 +68,8 @@ export type Installation = {
   ModelID: string;
   Model: string;
   BrandName: string;
-  SerialNumber: string;
+  /** Number of units of this model installed, as a whole number. */
+  Units: string;
   InstallationDate: string;
   WarrantyYears: string;
   WarrantyExpiry: string;
@@ -84,7 +85,8 @@ export type Machine = {
   DeviceName: string;
   Brand: string;
   Model: string;
-  SerialNumber: string;
+  /** Number of units of this model installed, as a whole number. */
+  Units: string;
   InstallationDate: string;
   WarrantyMonths?: string;
   WarrantyExpiry: string;
@@ -110,7 +112,6 @@ export type ContractRecord = {
   InstallationID: string;
   NameOfCustomer: string;
   Model: string;
-  SerialNumber: string;
   ContractStart: string;
   ContractEnd: string;
   RenewalYears?: string;
@@ -302,6 +303,10 @@ export type ServiceCenterMovement = {
   RepairedAt: string;
   RepairedBy: string;
   DeployedBy: string;
+  /** How many units came in. */
+  Units: string;
+  /** The installation these units were taken from, when only some of its units came in. */
+  SplitFromID: string;
 };
 
 export type ServiceCenterTask = {
@@ -320,55 +325,6 @@ export type ServiceCenterTask = {
 };
 
 /** Condition of the instrument after service. The last three values are from reports saved before the new form. */
-export type DeviceStatus =
-  | "Working satisfactorily"
-  | "Further action required"
-  | "Referred to workshop"
-  | "Others"
-  | "Working"
-  | "Partially working"
-  | "Not working";
-
-export type ServiceReportMethod = "Digital" | "Upload";
-
-export type ServiceReportFile = {
-  FileID: string;
-  ReportID: string;
-  TicketID: string;
-  FileName: string;
-  MimeType: string;
-  Size: string;
-  ChunkCount: string;
-  CreatedAt: string;
-};
-
-export type ServiceReport = {
-  ReportID: string;
-  /** Sequential number shown on the report ("00012"). Assigned when the report is saved. */
-  ReportNo: string;
-  TicketID: string;
-  CustomerID: string;
-  InstallationID: string;
-  EngineerID: string;
-  EngineerName: string;
-  WorkDone: string;
-  PartsReplaced: string;
-  DeviceStatus: DeviceStatus | "";
-  CustomerName: string;
-  CustomerDesignation: string;
-  CustomerSignature: string;
-  /** "Digital" = filled and signed in the app; "Upload" = photos or PDF of a paper report. */
-  Method: ServiceReportMethod | "";
-  EngineerSignature: string;
-  /** JSON of ServiceReportDetails (src/lib/report-details.ts). Empty for uploaded reports. */
-  Details: string;
-  EmailTo: string;
-  EmailStatus: "Sent" | "Failed" | "Skipped" | "";
-  EmailError: string;
-  EmailSentAt: string;
-  CreatedAt: string;
-};
-
 export type FollowupStatus = "Pending" | "Done";
 
 export type Followup = {
@@ -379,7 +335,6 @@ export type Followup = {
   ContactPerson: string;
   Phone: string;
   Device: string;
-  SerialNumber: string;
   ServiceType: string;
   EngineerName: string;
   ClosedAt: string;

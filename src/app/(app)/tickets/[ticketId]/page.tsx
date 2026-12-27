@@ -7,17 +7,14 @@ import { BackButton } from "@/components/back-button";
 import { Detail, StatusDot } from "@/components/page";
 import { ContractBadge, StatusBadge } from "@/components/status-badge";
 import { TicketAcceptButton } from "@/components/ticket-accept-button";
-import { TicketClosure, type ReportSummary } from "@/components/ticket-closure";
+import { TicketClosure } from "@/components/ticket-closure";
 import { TicketDeleteButton } from "@/components/ticket-delete-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { serviceReportRequiredForServiceType } from "@/lib/constants";
 import { getTicket } from "@/lib/data";
-import { splitEmailsClient } from "@/lib/format";
 import { isAdmin } from "@/lib/permissions";
-import { reportMethods } from "@/lib/settings";
 import { dataService } from "@/lib/turso/service";
-import { formatDate, formatDateTime, todayKey } from "@/lib/utils";
+import { formatDate, formatDateTime, todayKey, unitsLabel } from "@/lib/utils";
 
 export default async function TicketDetailPage({ params }: { params: Promise<{ ticketId: string }> }) {
   const { ticketId } = await params;
@@ -28,13 +25,10 @@ export default async function TicketDetailPage({ params }: { params: Promise<{ t
   const isEngineer = role === "Engineer";
   if (isEngineer && session?.user.engineerId !== ticket.AssignedEngineer) notFound();
 
-  const [pmsSchedule, tickets, report, methods] = await Promise.all([
+  const [pmsSchedule, tickets] = await Promise.all([
     dataService.pmsSchedule(),
     dataService.tickets(),
-    dataService.serviceReportForTicket(ticket.TicketID),
-    reportMethods(),
   ]);
-  const reportFiles = report?.Method === "Upload" ? await dataService.reportFiles(ticket.TicketID) : [];
   const machineId = ticket.machine?.MachineID || ticket.MachineID || ticket.InstallationID || "";
   const today = todayKey();
   const machinePms = pmsSchedule.filter((pms) => pms.MachineID === machineId).sort((a, b) => a.DueDate.localeCompare(b.DueDate));
@@ -50,41 +44,6 @@ export default async function TicketDetailPage({ params }: { params: Promise<{ t
   const userIsAdmin = isAdmin(role);
   const isAssignee = isEngineer && session?.user.engineerId === ticket.AssignedEngineer;
   const device = [ticket.machine?.Brand, ticket.machine?.Model || ticket.Model].filter(Boolean).join(" ") || "Machine not linked";
-  const reportSummary: ReportSummary | undefined = report
-    ? {
-        reportId: report.ReportID,
-        reportNo: report.ReportNo,
-        createdAt: report.CreatedAt,
-        deviceStatus: report.DeviceStatus,
-        customerName: report.CustomerName,
-        customerDesignation: report.CustomerDesignation,
-        engineerName: report.EngineerName,
-        workDone: report.WorkDone,
-        partsReplaced: report.PartsReplaced,
-        emailStatus: report.EmailStatus,
-        emailTo: report.EmailTo,
-        emailError: report.EmailError,
-        method: report.Method,
-        files: reportFiles.map((file) => ({ id: file.FileID, name: file.FileName, mimeType: file.MimeType, size: Number(file.Size) || 0 })),
-      }
-    : undefined;
-
-  const coverage = ticket.machine?.ContractType || ticket.ContractType || "";
-  const coverageUntil = coverage === "Under Warranty" || coverage === "Out of Warranty" ? ticket.machine?.WarrantyExpiry : ticket.machine?.ContractEnd;
-  const reportContext = {
-    institution: ticket.customer?.NameOfCustomer || ticket.NameOfCustomer || "",
-    address: [ticket.customer?.Address, ticket.customer?.District, ticket.customer?.Province].filter(Boolean).join(", "),
-    contact: [ticket.customer?.ContactPerson, ticket.customer?.Phone].filter(Boolean).join(", "),
-    department: ticket.machine?.Department || "",
-    device,
-    serial: ticket.machine?.SerialNumber || "",
-    coverage,
-    coverageUntil: coverageUntil ? formatDate(coverageUntil) : "",
-    serviceType: ticket.ServiceType,
-    callDate: ticket.TicketDate ? formatDate(ticket.TicketDate) : "",
-    problem: ticket.ProblemDescription || "",
-    engineerName: ticket.engineer?.EngineerName || session?.user.name || "",
-  };
 
   return (
     <div className="flex flex-col gap-5">
@@ -149,18 +108,9 @@ export default async function TicketDetailPage({ params }: { params: Promise<{ t
             </CardContent>
           </Card>
 
-          <TicketClosure
-            ticketId={ticket.TicketID}
-            reportRequired={serviceReportRequiredForServiceType(ticket.ServiceType)}
-            canAct={!closed && (userIsAdmin || isAssignee)}
-            canResend={userIsAdmin}
-            isClosed={closed}
-            engineerRemarks={ticket.EngineerRemarks}
-            report={reportSummary}
-            institutionEmail={splitEmailsClient(ticket.customer?.Email).join(", ")}
-            methods={methods}
-            context={reportContext}
-          />
+          {!closed ? (
+            <TicketClosure ticketId={ticket.TicketID} canAct={userIsAdmin || isAssignee} engineerRemarks={ticket.EngineerRemarks} />
+          ) : null}
 
           <Card>
             <CardHeader>
@@ -186,7 +136,7 @@ export default async function TicketDetailPage({ params }: { params: Promise<{ t
                 ) : (
                   <p className="text-sm font-medium text-fg">{device}</p>
                 )}
-                <p className="mt-0.5 font-mono text-xs text-fg-3">S.N. {ticket.machine?.SerialNumber || "not set"}</p>
+                {ticket.machine ? <p className="mt-0.5 text-xs text-fg-3">{unitsLabel(ticket.machine.Units)}</p> : null}
               </div>
               <dl className="grid grid-cols-2 gap-4">
                 <Detail label="Coverage">

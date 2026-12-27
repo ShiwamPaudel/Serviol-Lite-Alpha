@@ -39,7 +39,7 @@ function customerName(customer?: Customer, fallback = "") {
 
 function plannedTicketTitle(customer?: Customer, machine?: Machine) {
   const name = customerName(customer, "customer");
-  const device = machine ? [machine.DeviceName, machine.Model, machine.SerialNumber].filter(Boolean).join(" - ") : "";
+  const device = machine ? [machine.DeviceName, machine.Model].filter(Boolean).join(" - ") : "";
   return `Planned visit - ${name}${device ? ` (${device})` : ""}`;
 }
 

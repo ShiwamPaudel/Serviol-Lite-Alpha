@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils";
 
 const settingsTabs = [
   ["organization", "Organization"],
-  ["reports", "Service reports"],
   ["sms", "SMS alerts"],
   ["email", "Email"],
   ["calendar", "Calendar"],

@@ -13,7 +13,7 @@ import {
   machineLabel,
 } from "@/lib/service-center";
 import { closeServiceCenterTask, deployServiceCenterMachine, markServiceCenterRepaired } from "@/lib/service-center-actions";
-import { formatDateTime } from "@/lib/utils";
+import { formatDateTime, unitsLabel } from "@/lib/utils";
 import type { Customer, Machine, ServiceCenterMovement, ServiceCenterTask } from "@/types/service";
 
 export function movementTone(status: string) {
@@ -29,7 +29,7 @@ export function movementLog(movement: ServiceCenterMovement, tasks: ServiceCente
   const entries: LogEntry[] = [
     {
       at: movement.ReceivedAt,
-      title: `Received from ${movement.FromCustomerName || "institution"}`,
+      title: `Received ${unitsLabel(movement.Units)} from ${movement.FromCustomerName || "institution"}`,
       detail: [movement.ReceivedBy, movement.Remarks].filter(Boolean).join(" · "),
     },
   ];

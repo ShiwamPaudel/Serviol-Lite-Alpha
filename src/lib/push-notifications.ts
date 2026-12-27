@@ -50,7 +50,7 @@ function pushErrorDetails(error: unknown) {
 }
 
 function vapidSubject() {
-  const subject = process.env.WEB_PUSH_VAPID_SUBJECT || "admin@abc.local";
+  const subject = process.env.WEB_PUSH_VAPID_SUBJECT || "admin@alpha.local";
   if (subject.includes(":")) return subject;
   return `mailto:${subject}`;
 }

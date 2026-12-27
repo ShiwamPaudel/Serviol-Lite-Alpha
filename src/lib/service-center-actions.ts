@@ -13,7 +13,7 @@ import {
 import { isEngineerActive } from "@/lib/engineers";
 import { isAdmin } from "@/lib/permissions";
 import { dataService } from "@/lib/turso/service";
-import { uniqueCompactId } from "@/lib/utils";
+import { todayKey, uniqueCompactId } from "@/lib/utils";
 import type { ServiceCenterMovement, ServiceCenterTask } from "@/types/service";
 
 export type ActionResult = { error?: string; message?: string };
@@ -29,25 +29,35 @@ function refresh(installationId?: string) {
   if (installationId) revalidatePath(`/machines/${installationId}`);
 }
 
+/**
+ * Sends some or all units of an installation to the service center. When only some go, they become a separate
+ * installation with the same coverage, so the rest stay listed with the customer.
+ */
 export async function returnMachineToServiceCenter(formData: FormData): Promise<ActionResult> {
   const session = await auth();
   if (!session?.user || !isAdmin(session.user.role)) return { error: "Admin access required" };
   const installationId = formValue(formData, "installationId");
 
-  const [machines, customers, movements] = await Promise.all([
-    dataService.machines(),
+  const [installations, customers, movements, contracts] = await Promise.all([
+    dataService.installations(),
     dataService.customers(),
     dataService.serviceCenterMovements(),
+    dataService.contracts(),
   ]);
-  const machine = machines.find((item) => item.MachineID === installationId || item.InstallationID === installationId);
-  if (!machine?.InstallationID) return { error: "Machine not found" };
+  const machine = installations.find((item) => item.InstallationID === installationId);
+  if (!machine) return { error: "Machine not found" };
+  const totalUnits = Number(machine.Units) || 1;
+  const units = Number(formValue(formData, "units") || totalUnits);
+  if (!Number.isInteger(units) || units < 1 || units > totalUnits) return { error: `Enter a number of units from 1 to ${totalUnits}` };
 
   const existingOpen = movements.find((movement) => movement.InstallationID === machine.InstallationID && isOpenServiceCenterMovement(movement));
   if (!existingOpen) {
     const customer = customers.find((item) => item.CustomerID === machine.CustomerID);
+    const partial = units < totalUnits;
+    const movedId = partial ? uniqueCompactId("INS", installations.map((item) => item.InstallationID)) : machine.InstallationID;
     const movement: ServiceCenterMovement = {
       MovementID: uniqueCompactId("SCM", movements.map((item) => item.MovementID)),
-      InstallationID: machine.InstallationID,
+      InstallationID: movedId,
       FromCustomerID: machine.CustomerID,
       FromCustomerName: customer?.NameOfCustomer || machine.NameOfCustomer || "",
       FromDepartment: machine.Department ?? "",
@@ -62,9 +72,22 @@ export async function returnMachineToServiceCenter(formData: FormData): Promise<
       RepairedAt: "",
       RepairedBy: "",
       DeployedBy: "",
+      Units: String(units),
+      SplitFromID: partial ? machine.InstallationID : "",
     };
+    if (partial) {
+      await dataService.createInstallation({ ...machine, InstallationID: movedId, Units: String(units), Status: SERVICE_CENTER_STATUS });
+      await dataService.updateInstallation(machine.InstallationID, { Units: String(totalUnits - units) });
+      const contractIds = new Set(contracts.map((item) => item.ContractID));
+      for (const contract of contracts.filter((item) => item.InstallationID === machine.InstallationID)) {
+        const contractId = uniqueCompactId("CON", contractIds);
+        contractIds.add(contractId);
+        await dataService.createContract({ ...contract, ContractID: contractId, InstallationID: movedId });
+      }
+    } else {
+      await dataService.updateInstallation(machine.InstallationID, { Status: SERVICE_CENTER_STATUS });
+    }
     await dataService.createServiceCenterMovement(movement);
-    await dataService.updateInstallation(machine.InstallationID, { Status: SERVICE_CENTER_STATUS });
   }
 
   refresh(machine.InstallationID);
@@ -164,16 +187,27 @@ export async function deployServiceCenterMachine(formData: FormData): Promise<Ac
   const department = formValue(formData, "department").slice(0, 120);
   if (!customerId) return { error: "Choose the institution to deploy to" };
 
-  const [movements, customers, pmsSchedule] = await Promise.all([
+  const [movements, customers, pmsSchedule, installations] = await Promise.all([
     dataService.serviceCenterMovements(),
     dataService.customers(),
     dataService.pmsSchedule(),
+    dataService.installations(),
   ]);
   const movement = movements.find((item) => item.MovementID === movementId);
   const customer = customers.find((item) => item.CustomerID === customerId);
   if (!movement || !isOpenServiceCenterMovement(movement)) return { error: "This machine is no longer in the service center" };
   if (movement.Status !== SERVICE_CENTER_REPAIRED_STATUS) return { error: "Mark the machine repaired before deployment" };
   if (!customer) return { error: "Institution not found" };
+
+  const original = movement.SplitFromID ? installations.find((item) => item.InstallationID === movement.SplitFromID) : undefined;
+  // PMS rows exist on the split units only if a contract was renewed for them alone; then they stay separate.
+  const hasOwnPms = pmsSchedule.some((pms) => pms.MachineID === movement.InstallationID);
+  const rejoin =
+    original !== undefined &&
+    original.CustomerID === customer.CustomerID &&
+    original.Department === department &&
+    original.Status !== SERVICE_CENTER_STATUS &&
+    !hasOwnPms;
 
   await dataService.updateInstallation(movement.InstallationID, {
     CustomerID: customer.CustomerID,
@@ -195,7 +229,29 @@ export async function deployServiceCenterMachine(formData: FormData): Promise<Ac
       .map((pms) => dataService.updatePMSSchedule(pms.PMSID, { CustomerID: customer.CustomerID })),
   );
 
-  refresh(movement.InstallationID);
+  if (original && rejoin) {
+    await dataService.mergeInstallation(movement.InstallationID, original.InstallationID, movement.Units);
+  } else if (original && !hasOwnPms) {
+    // The units now stand on their own, so they need their own copy of the PMS dates still to come.
+    const today = todayKey();
+    const pmsIds = new Set(pmsSchedule.map((pms) => pms.PMSID));
+    const upcoming = pmsSchedule.filter((pms) => pms.MachineID === original.InstallationID && pms.Status !== "Completed" && pms.DueDate >= today);
+    for (const pms of upcoming) {
+      const pmsId = uniqueCompactId("PMS", pmsIds);
+      pmsIds.add(pmsId);
+      await dataService.createPMSSchedule({
+        ...pms,
+        PMSID: pmsId,
+        MachineID: movement.InstallationID,
+        CustomerID: customer.CustomerID,
+        AssignedEngineer: "",
+        Status: "Scheduled",
+        TicketID: "",
+      });
+    }
+  }
+
+  refresh(rejoin ? original?.InstallationID : movement.InstallationID);
   revalidatePath("/planner");
   revalidatePath("/pms");
   return { message: `Deployed to ${customer.NameOfCustomer}` };

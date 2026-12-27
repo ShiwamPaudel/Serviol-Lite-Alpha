@@ -187,7 +187,7 @@ function drawEvent(doc: PDFKit.PDFDocument, event: AttendanceEvent, x: number, y
 }
 
 function drawHeader(doc: PDFKit.PDFDocument, date: string) {
-  doc.image(PDF_LOGO_PNG, page.marginX, 18, { width: 96, height: 96 * PDF_LOGO_RATIO });
+  doc.image(PDF_LOGO_PNG, page.marginX, 18, { width: 128, height: 128 * PDF_LOGO_RATIO });
   doc.font("Helvetica").fontSize(9).fillColor(colors.muted).text(ORG_NAME, page.width - page.marginX - 200, 26, {
     width: 200,
     align: "right",

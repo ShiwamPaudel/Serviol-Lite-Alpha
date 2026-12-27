@@ -12,11 +12,11 @@ import { orgDetails } from "@/lib/settings";
 
 /** Colour logo on light backgrounds; the white logo on the navy sidebar and in dark mode. */
 function Logo({ className, onDark }: { className?: string; onDark?: boolean }) {
-  if (onDark) return <Image src="/serviol-logo-white.png" alt="Serviol" width={640} height={168} priority className={className} />;
+  if (onDark) return <Image src="/serviol-lite-logo-white.png" alt="Serviol Lite" width={862} height={168} priority className={className} />;
   return (
     <>
-      <Image src="/serviol-logo.png" alt="Serviol" width={640} height={168} priority className={`${className ?? ""} dark:hidden`} />
-      <Image src="/serviol-logo-white.png" alt="Serviol" width={640} height={168} priority className={`${className ?? ""} hidden dark:block`} />
+      <Image src="/serviol-lite-logo.png" alt="Serviol Lite" width={862} height={168} priority className={`${className ?? ""} dark:hidden`} />
+      <Image src="/serviol-lite-logo-white.png" alt="Serviol Lite" width={862} height={168} priority className={`${className ?? ""} hidden dark:block`} />
     </>
   );
 }

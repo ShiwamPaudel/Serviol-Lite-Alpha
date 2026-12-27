@@ -8,7 +8,7 @@ export type TicketExportRow = {
   date: string;
   customer: string;
   device: string;
-  serial: string;
+  units: string;
   title: string;
   serviceType: string;
   contract: string;
@@ -23,7 +23,7 @@ const headers: [keyof TicketExportRow, string][] = [
   ["date", "Date"],
   ["customer", "Institution"],
   ["device", "Device"],
-  ["serial", "Serial number"],
+  ["units", "Units"],
   ["title", "Title"],
   ["serviceType", "Service type"],
   ["contract", "Coverage"],

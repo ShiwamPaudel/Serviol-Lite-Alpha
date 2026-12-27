@@ -33,7 +33,7 @@ export function PushNotificationToggle() {
     setSupported(isSupported);
     if (!isSupported) {
       if (isIos && !isStandalone) {
-        setSupportMessage("On iPhone or iPad, add Serviol to the Home Screen and open it from there to turn on notifications.");
+        setSupportMessage("On iPhone or iPad, add Serviol Lite to the Home Screen and open it from there to turn on notifications.");
       } else if (!window.isSecureContext) {
         setSupportMessage("Push notifications require HTTPS.");
       } else {

@@ -15,7 +15,7 @@ import { serviceTypes } from "@/lib/constants";
 import { assignableEngineers, engineerOptionLabel } from "@/lib/engineers";
 import { isNepaliCalendar } from "@/lib/calendar-mode";
 import { adToBs, bsMonthLength, bsMonthNames, bsToAd } from "@/lib/nepali-date";
-import { cn, formatDate, todayKey } from "@/lib/utils";
+import { cn, formatDate, todayKey, unitsLabel } from "@/lib/utils";
 import type {
   Customer,
   CustomerVisitRule,
@@ -624,7 +624,7 @@ export function PlannerCalendar({
                 <option value="">No device linked</option>
                 {customerMachines.map((machine) => (
                   <option key={machine.MachineID} value={machine.MachineID}>
-                    {[machine.DeviceName, machine.Model, machine.SerialNumber].filter(Boolean).join(" - ")}
+                    {[machine.DeviceName, machine.Model, unitsLabel(machine.Units)].filter(Boolean).join(" - ")}
                   </option>
                 ))}
               </SelectNative>

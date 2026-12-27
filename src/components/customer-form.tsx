@@ -13,7 +13,7 @@ import { splitEmailsClient } from "@/lib/format";
 import { districtsOf, nepalProvinces, provinceOfDistrict } from "@/lib/nepal";
 import type { Customer } from "@/types/service";
 
-const customerTypes = ["Hospital", "Laboratory", "Medical College", "Clinic", "Diagnostic Center", "Other"];
+const customerTypes = ["Office", "Residence", "Hotel", "Restaurant / Cafe", "Shop / Showroom", "Shopping Mall", "Bank", "School / College", "Hospital / Clinic", "Factory / Warehouse", "Government Office", "Other"];
 
 const provinceOptions = nepalProvinces.map((province) => ({ value: province.name, hint: `${province.districts.length} districts` }));
 const allDistrictOptions = nepalProvinces
@@ -21,6 +21,9 @@ const allDistrictOptions = nepalProvinces
   .sort((a, b) => a.value.localeCompare(b.value));
 
 export function CustomerForm({ customer }: { customer?: Customer }) {
+  // Keep a saved type that is not in the list, so editing other fields does not change it.
+  const savedType = customer?.CustomerType;
+  const typeOptions = savedType && !customerTypes.includes(savedType) ? [savedType, ...customerTypes] : customerTypes;
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const [emails, setEmails] = useState<string[]>(() => {
@@ -62,8 +65,8 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
         <Input name="NameOfCustomer" required maxLength={160} defaultValue={customer?.NameOfCustomer} />
       </Field>
       <Field label="Type">
-        <SelectNative name="CustomerType" defaultValue={customer?.CustomerType || "Hospital"}>
-          {customerTypes.map((type) => (
+        <SelectNative name="CustomerType" defaultValue={savedType || "Office"}>
+          {typeOptions.map((type) => (
             <option key={type}>{type}</option>
           ))}
         </SelectNative>
@@ -75,7 +78,7 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
         <Input name="Phone" required inputMode="tel" placeholder="98XXXXXXXX" defaultValue={customer?.Phone} />
       </Field>
       <div className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-fg-2">Email for service reports</span>
+        <span className="text-sm font-medium text-fg-2">Email (optional)</span>
         <div className="flex flex-col gap-2">
           {emails.map((email, index) => (
             <div key={index} className="flex gap-2">

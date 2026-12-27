@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { isAdmin } from "@/lib/permissions";
 import { SERVICE_CENTER_STATUS } from "@/lib/service-center";
 import { dataService } from "@/lib/turso/service";
-import { formatDate, todayKey } from "@/lib/utils";
+import { formatDate, todayKey, unitsLabel } from "@/lib/utils";
 
 export const metadata = { title: "Machines" };
 
@@ -42,7 +42,7 @@ export default async function MachinesPage({ searchParams }: { searchParams: Pro
   const filtered = machines.filter((machine) => {
     if (!query) return true;
     const customer = customerById.get(machine.CustomerID);
-    return [customer?.NameOfCustomer, customer?.District, machine.Department, machine.Brand, machine.Model, machine.SerialNumber, machine.ContractType]
+    return [customer?.NameOfCustomer, customer?.District, machine.Department, machine.Brand, machine.Model, machine.ContractType]
       .join(" ")
       .toLowerCase()
       .includes(query);
@@ -76,9 +76,9 @@ export default async function MachinesPage({ searchParams }: { searchParams: Pro
       />
 
       <LiveFilterForm>
-        <FilterToolbar summary={<FilterSummary>{filtered.length} of {machines.length} machines</FilterSummary>}>
+        <FilterToolbar summary={<FilterSummary>{filtered.length} of {machines.length} installations</FilterSummary>}>
           <FilterField label="Search" className="sm:min-w-80 sm:flex-1">
-            <Input className="h-9" name="q" placeholder="Institution, model, serial" defaultValue={params.q ?? ""} />
+            <Input className="h-9" name="q" placeholder="Institution, model, area" defaultValue={params.q ?? ""} />
           </FilterField>
         </FilterToolbar>
       </LiveFilterForm>
@@ -88,7 +88,7 @@ export default async function MachinesPage({ searchParams }: { searchParams: Pro
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1">
             <h2 className="text-[15px] font-medium text-fg">{customer.NameOfCustomer}</h2>
             <p className="text-xs text-fg-3">
-              {[customer.District, customer.Phone, `${group.length} machine${group.length === 1 ? "" : "s"}`].filter(Boolean).join(" · ")}
+              {[customer.District, customer.Phone, unitsLabel(group.reduce((sum, machine) => sum + Number(machine.Units), 0))].filter(Boolean).join(" · ")}
             </p>
           </div>
           <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
@@ -108,9 +108,9 @@ export default async function MachinesPage({ searchParams }: { searchParams: Pro
                       ) : null}
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium text-fg">{[machine.Brand, machine.Model].filter(Boolean).join(" ") || "Unnamed device"}</p>
-                        <p className="truncate font-mono text-xs text-fg-3">
-                          {machine.SerialNumber || "No serial"}
-                          {machine.Department ? <span className="font-sans"> · {machine.Department}</span> : null}
+                        <p className="truncate text-xs text-fg-3">
+                          {unitsLabel(machine.Units)}
+                          {machine.Department ? <span> · {machine.Department}</span> : null}
                         </p>
                       </div>
                     </div>

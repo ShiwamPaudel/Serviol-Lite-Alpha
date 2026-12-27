@@ -24,7 +24,7 @@ export default async function FollowupsPage({ searchParams }: { searchParams: Pr
 
   const followups = (await dataService.followups())
     .filter((item) => status === "All" || (status === "Done" ? item.Status === "Done" : item.Status !== "Done"))
-    .filter((item) => !query || [item.CustomerName, item.ContactPerson, item.Phone, item.Device, item.SerialNumber, item.EngineerName].join(" ").toLowerCase().includes(query))
+    .filter((item) => !query || [item.CustomerName, item.ContactPerson, item.Phone, item.Device, item.EngineerName].join(" ").toLowerCase().includes(query))
     .sort((a, b) => (status === "Done" ? b.DoneAt.localeCompare(a.DoneAt) : b.ClosedAt.localeCompare(a.ClosedAt)));
 
   return (
@@ -53,7 +53,7 @@ export default async function FollowupsPage({ searchParams }: { searchParams: Pr
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium text-fg">{item.CustomerName}</p>
                 <p className="mt-0.5 truncate text-xs text-fg-3">
-                  {[item.Device, item.SerialNumber && `S.N. ${item.SerialNumber}`, item.ServiceType].filter(Boolean).join(" · ")}
+                  {[item.Device, item.ServiceType].filter(Boolean).join(" · ")}
                 </p>
                 <p className="mt-0.5 text-xs text-fg-3">
                   Closed {formatDate(item.ClosedAt)}

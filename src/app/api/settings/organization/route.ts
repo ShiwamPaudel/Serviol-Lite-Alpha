@@ -6,7 +6,7 @@ import { dataService } from "@/lib/turso/service";
 
 const limits: Record<keyof OrgDetails, number> = { name: 120, address: 200, phone: 80, servicePhone: 80, email: 120, website: 120 };
 
-/** Saves the organisation details shown at the top of service reports. */
+/** Saves the organisation details. */
 export async function PUT(request: Request) {
   const session = await auth();
   if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

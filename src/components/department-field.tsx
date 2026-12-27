@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { Combobox } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
-import { hospitalDepartments, isListedDepartment, OTHER_DEPARTMENT } from "@/lib/departments";
+import { standardDepartments, isListedDepartment, OTHER_DEPARTMENT } from "@/lib/departments";
 import { cn } from "@/lib/utils";
 
-const options = [...hospitalDepartments.map((value) => ({ value })), { value: OTHER_DEPARTMENT, hint: "Type a name", pinned: true }];
+const options = [...standardDepartments.map((value) => ({ value })), { value: OTHER_DEPARTMENT, hint: "Type a name", pinned: true }];
 
 /**
  * Searchable department picker. Submits the chosen department under `name`;

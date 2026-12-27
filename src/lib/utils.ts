@@ -141,3 +141,9 @@ export function todayKey(date = new Date()) {
   const value = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
   return `${value("year")}-${value("month")}-${value("day")}`;
 }
+
+/** "1 unit", "12 units". */
+export function unitsLabel(units?: string | number) {
+  const count = Number(units) || 1;
+  return `${count} unit${count === 1 ? "" : "s"}`;
+}

@@ -24,11 +24,17 @@ export async function POST(request: Request) {
   const installationDate = validDate(body.InstallationDate);
   const warrantyYears = Number(body.WarrantyYears ?? 1);
 
-  if (!body.CustomerID || !body.ModelID || !body.SerialNumber || !installationDate) {
+  const units = Number(body.Units ?? 1);
+
+  if (!body.CustomerID || !body.ModelID || !installationDate) {
     return NextResponse.json(
-      { error: "Customer, device model, serial number, and installation date are required" },
+      { error: "Customer, device model, and installation date are required" },
       { status: 400 },
     );
+  }
+
+  if (!Number.isInteger(units) || units < 1 || units > 9999) {
+    return NextResponse.json({ error: "Number of units must be a whole number from 1 to 9999" }, { status: 400 });
   }
 
   if (!Number.isFinite(warrantyYears) || warrantyYears <= 0) {
@@ -65,7 +71,7 @@ export async function POST(request: Request) {
     ModelID: model.ModelID,
     Model: model.Model,
     BrandName: model.BrandName,
-    SerialNumber: body.SerialNumber,
+    Units: String(units),
     InstallationDate: toDateInputValue(installationDate),
     WarrantyYears: String(warrantyYears),
     WarrantyExpiry: toDateInputValue(warrantyExpiry),

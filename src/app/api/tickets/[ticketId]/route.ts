@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
-import { serviceReportRequiredForServiceType } from "@/lib/constants";
 import { getTicket } from "@/lib/data";
 import { resignedEngineerError } from "@/lib/engineer-guard";
 import { isAdmin } from "@/lib/permissions";
@@ -116,10 +115,6 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ ti
   const closing = existing.TicketStatus !== "Closed" && patch.TicketStatus === "Closed";
   const reopening = existing.TicketStatus === "Closed" && patch.TicketStatus === "Pending";
   if (closing) {
-    const serviceType = patch.ServiceType ?? existing.ServiceType;
-    if (serviceReportRequiredForServiceType(serviceType) && !(await dataService.serviceReportForTicket(ticketId))) {
-      return NextResponse.json({ error: "Submit the service report to close this ticket." }, { status: 400 });
-    }
     patch.CompletionDate = todayKey();
     if (patch.EngineerRemarks && !patch.Resolution) patch.Resolution = patch.EngineerRemarks;
   }

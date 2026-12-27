@@ -87,7 +87,7 @@ export function MachineForm({ customers, deviceModels }: { customers: Customer[]
 
       const data = (await response.json()) as { installation: Installation; pms: unknown[] };
       toast.success("Installation added", { description: `${data.pms.length} PMS dates scheduled` });
-      router.push(`/machines?q=${encodeURIComponent(data.installation.SerialNumber)}`);
+      router.push(`/machines?q=${encodeURIComponent(data.installation.Model)}`);
       router.refresh();
     } catch {
       toast.error("Could not save. Check your connection.");
@@ -130,8 +130,8 @@ export function MachineForm({ customers, deviceModels }: { customers: Customer[]
           <Input value={selectedModel?.PMSFrequency ? `${selectedModel.PMSFrequency} days` : ""} readOnly placeholder="From model" />
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-fg-2">Serial number</span>
-          <Input name="SerialNumber" required />
+          <span className="text-sm font-medium text-fg-2">Number of units</span>
+          <Input name="Units" type="number" inputMode="numeric" min="1" max="9999" step="1" required defaultValue="1" />
         </label>
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-medium text-fg-2">Installation date</span>

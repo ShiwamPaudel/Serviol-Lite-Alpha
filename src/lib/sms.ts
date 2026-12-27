@@ -30,11 +30,11 @@ function deviceName(machine?: Pick<Machine, "Brand" | "Model" | "DeviceName">) {
 }
 
 export function breakdownSmsText(machine?: Machine) {
-  return `Breakdown of ${deviceName(machine)} device with S.N. ${machine?.SerialNumber || "-"} is recorded, our team shall visit as required.`;
+  return `Breakdown of ${deviceName(machine)} device is recorded, our team shall visit as required.`;
 }
 
 export function pmsDueSmsText(machine: Machine | undefined, dueDate: string) {
-  return `PMS of ${deviceName(machine)} with S.N. ${machine?.SerialNumber || "-"} is due on ${formatDate(dueDate)}. Our team shall visit as scheduled.`;
+  return `PMS of ${deviceName(machine)} device is due on ${formatDate(dueDate)}. Our team shall visit as scheduled.`;
 }
 
 async function log(event: SmsEvent, recipient: string, message: string, status: "Sent" | "Failed" | "Skipped", response: string) {
@@ -98,5 +98,5 @@ export async function sendEventSms(event: Exclude<SmsEvent, "Test">, phone: stri
 export async function sendTestSms(phone: string) {
   const phones = normalizePhones(phone);
   if (!phones.length) return { ok: false, message: "Enter a 10-digit mobile number" };
-  return deliver("Test", phones, "Test message from Serviol. SMS alerts are working.");
+  return deliver("Test", phones, "Test message from Serviol Lite. SMS alerts are working.");
 }

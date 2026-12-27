@@ -2,6 +2,7 @@ import { ManageList } from "@/components/settings-controls";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { dataService } from "@/lib/turso/service";
 import { settingsAccess } from "../access";
+import { unitsLabel } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Installations · Settings" };
@@ -24,7 +25,7 @@ export default async function InstallationsSettingsPage() {
           canEdit={canEdit}
           items={machines.map((machine) => ({
             id: machine.MachineID,
-            title: `${[machine.Brand, machine.Model].filter(Boolean).join(" ")} · S.N. ${machine.SerialNumber || "-"}`,
+            title: `${[machine.Brand, machine.Model].filter(Boolean).join(" ")} · ${unitsLabel(machine.Units)}`,
             meta: [customerNames.get(machine.CustomerID), machine.Department].filter(Boolean).join(" · "),
           }))}
         />

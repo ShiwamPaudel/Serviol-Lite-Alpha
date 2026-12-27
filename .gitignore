@@ -35,8 +35,8 @@ dev-server.*.log
 .env*
 !.env.example
 
-# vercel
-.vercel
+# netlify
+.netlify
 
 # typescript
 *.tsbuildinfo

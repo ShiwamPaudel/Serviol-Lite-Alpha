@@ -49,7 +49,6 @@ export default async function TicketsPage({ searchParams }: { searchParams: Prom
         ticket.TicketTitle,
         ticket.customer?.NameOfCustomer,
         ticket.machine?.Model,
-        ticket.machine?.SerialNumber,
         ticket.engineer?.EngineerName,
       ]
         .join(" ")
@@ -71,7 +70,7 @@ export default async function TicketsPage({ searchParams }: { searchParams: Prom
     date: ticket.TicketDate || ticket.Date || "",
     customer: ticket.customer?.NameOfCustomer || ticket.NameOfCustomer || "",
     device: [ticket.machine?.Brand, ticket.machine?.Model || ticket.Model].filter(Boolean).join(" "),
-    serial: ticket.machine?.SerialNumber ?? "",
+    units: ticket.machine?.Units ?? "",
     title: ticket.TicketTitle,
     serviceType: ticket.ServiceType,
     contract: ticket.ContractType,
@@ -113,7 +112,7 @@ export default async function TicketsPage({ searchParams }: { searchParams: Prom
           }
         >
           <FilterField label="Search" className="sm:min-w-64 sm:flex-1">
-            <Input className="h-9" name="q" placeholder="Ticket, institution, serial" defaultValue={params.q} />
+            <Input className="h-9" name="q" placeholder="Ticket, institution, model" defaultValue={params.q} />
           </FilterField>
           <FilterField label="Status">
             <SelectNative name="status" defaultValue={status} className="h-9">

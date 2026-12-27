@@ -15,7 +15,7 @@ export default async function EmailSettingsPage() {
     <Card className="max-w-2xl">
       <CardHeader>
         <CardTitle>Email</CardTitle>
-        <CardDescription>Service reports go to the institution&apos;s emails and the daily report to the list below. Both are sent with Resend.</CardDescription>
+        <CardDescription>The daily report goes to the list below. Emails are sent with Resend.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <StatusDot tone={email.configured ? "green" : "amber"}>{email.configured ? "Configured" : `Missing ${email.missing.join(", ")}`}</StatusDot>

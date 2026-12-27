@@ -8,7 +8,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { formatDate } from "@/lib/utils";
+import { formatDate, unitsLabel } from "@/lib/utils";
 import { canViewAll } from "@/lib/permissions";
 import { dataService } from "@/lib/turso/service";
 import type { PMSSchedule, Ticket } from "@/types/service";
@@ -17,7 +17,7 @@ type PMSRow = PMSSchedule & {
   due: Date;
   machineName: string;
   machineModel: string;
-  machineSerial: string;
+  machineUnits: string;
   department: string;
   customerName: string;
   engineerName: string;
@@ -91,7 +91,7 @@ export default async function PMSPage({
         due: parseDate(pms.DueDate),
         machineName: machine?.DeviceName ?? "Machine not linked",
         machineModel: machine?.Model ?? "",
-        machineSerial: machine?.SerialNumber ?? "",
+        machineUnits: machine ? unitsLabel(machine.Units) : "",
         department: machine?.Department ?? customer?.Department ?? "",
         customerName: customer?.HospitalName ?? "Customer not linked",
         engineerName: engineer?.EngineerName ?? "Unassigned",
@@ -121,7 +121,6 @@ export default async function PMSPage({
           row.customerName,
           row.machineName,
           row.machineModel,
-          row.machineSerial,
           row.department,
           row.PMSID,
           row.pmsNumber,
@@ -172,7 +171,7 @@ export default async function PMSPage({
       <LiveFilterForm>
         <FilterToolbar summary={<FilterSummary>{filteredRows.length} of {rows.length} scheduled</FilterSummary>}>
           <FilterField label="Search" className="sm:min-w-72 sm:flex-1">
-            <Input className="h-9" name="q" placeholder="Institution, model, serial" defaultValue={params.q ?? ""} />
+            <Input className="h-9" name="q" placeholder="Institution, model" defaultValue={params.q ?? ""} />
           </FilterField>
         </FilterToolbar>
       </LiveFilterForm>
@@ -213,7 +212,7 @@ export default async function PMSPage({
                   <li key={row.PMSID} className="flex items-center justify-between gap-3 py-2.5">
                     <span className="min-w-0">
                       <span className="block truncate text-sm text-fg">{row.customerName}</span>
-                      <span className="block truncate text-xs text-fg-3">{[row.machineModel || row.machineName, row.machineSerial].filter(Boolean).join(" · ")}</span>
+                      <span className="block truncate text-xs text-fg-3">{[row.machineModel || row.machineName, row.machineUnits].filter(Boolean).join(" · ")}</span>
                     </span>
                     <span className="shrink-0 text-right">
                       <span className="block text-xs tabular text-fg-2">{formatDate(row.DueDate)}</span>
@@ -240,7 +239,7 @@ export default async function PMSPage({
                 <li key={plan.machine.MachineID} className="flex items-center justify-between gap-3 border-b border-line py-2.5">
                   <Link href={"/machines/" + plan.machine.MachineID} className="min-w-0">
                     <span className="block truncate text-sm text-fg">{[plan.machine.Brand, plan.machine.Model].filter(Boolean).join(" ") || "Machine"}</span>
-                    <span className="block truncate text-xs text-fg-3">{[plan.customerName, plan.machine.SerialNumber].filter(Boolean).join(" · ")}</span>
+                    <span className="block truncate text-xs text-fg-3">{[plan.customerName, unitsLabel(plan.machine.Units)].filter(Boolean).join(" · ")}</span>
                   </Link>
                   <span className="shrink-0 text-right text-xs">
                     <span className="block tabular text-fg-2">{plan.next ? formatDate(plan.next.DueDate) : "None upcoming"}</span>
@@ -284,7 +283,7 @@ function PmsRow({ row, today }: { row: PMSRow; today: Date }) {
       </div>
       <div className="min-w-0">
         <p className="truncate text-sm text-fg">{row.customerName}</p>
-        <p className="truncate text-xs text-fg-3">{[row.machineModel || row.machineName, row.machineSerial, row.engineerName].filter(Boolean).join(" · ")}</p>
+        <p className="truncate text-xs text-fg-3">{[row.machineModel || row.machineName, row.machineUnits, row.engineerName].filter(Boolean).join(" · ")}</p>
       </div>
       <div className="flex items-center gap-3 sm:justify-end">
         <StatusBadge status={row.displayStatus} />

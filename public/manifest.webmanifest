@@ -1,7 +1,7 @@
 {
-  "name": "Serviol",
-  "short_name": "Serviol",
-  "description": "Service operations for ABC Institution",
+  "name": "Serviol Lite",
+  "short_name": "Serviol Lite",
+  "description": "Service operations for Alpha Enterprises Private Limited",
   "id": "/dashboard",
   "start_url": "/dashboard",
   "scope": "/",

@@ -17,7 +17,7 @@ export function TicketList({ tickets }: { tickets: TicketWithRelations[] }) {
 
 export function TicketRow({ ticket }: { ticket: TicketWithRelations }) {
   const device = [ticket.machine?.Brand, ticket.machine?.Model || ticket.Model].filter(Boolean).join(" ");
-  const meta = [ticket.customer?.NameOfCustomer || ticket.NameOfCustomer, device, ticket.machine?.SerialNumber].filter(Boolean).join(" · ");
+  const meta = [ticket.customer?.NameOfCustomer || ticket.NameOfCustomer, device].filter(Boolean).join(" · ");
 
   return (
     <Link

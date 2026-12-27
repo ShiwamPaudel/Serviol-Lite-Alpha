@@ -98,9 +98,9 @@ export function PWARegister() {
           <Download className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-fg">Install Serviol</p>
+          <p className="text-sm font-medium text-fg">Install Serviol Lite</p>
           <p className="mt-1 text-sm text-fg-2">
-            {showIosHelp ? "Tap Share, then Add to Home Screen." : "Add Serviol to your home screen."}
+            {showIosHelp ? "Tap Share, then Add to Home Screen." : "Add Serviol Lite to your home screen."}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {showIosHelp ? (

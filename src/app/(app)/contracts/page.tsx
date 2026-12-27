@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { compareDateValues } from "@/lib/coverage";
 import { canViewAll, isAdmin } from "@/lib/permissions";
-import { formatDate } from "@/lib/utils";
+import { formatDate, unitsLabel } from "@/lib/utils";
 import { dataService } from "@/lib/turso/service";
 import type { Machine } from "@/types/service";
 
@@ -125,7 +125,7 @@ function ContractList({ title, rows, empty }: { title: string; rows: ContractMac
                   <span className="min-w-0">
                     <span className="block truncate text-sm text-fg">{row.customerName}</span>
                     <span className="block truncate text-xs text-fg-3">
-                      {[row.machine.Model, row.machine.SerialNumber, row.machine.Department].filter(Boolean).join(" · ")}
+                      {[row.machine.Model, unitsLabel(row.machine.Units), row.machine.Department].filter(Boolean).join(" · ")}
                     </span>
                   </span>
                   <span className="text-xs text-fg-2 sm:text-sm">{row.contractType}</span>

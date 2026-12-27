@@ -9,9 +9,9 @@ const client = createClient({
   authToken: requireEnv("TURSO_AUTH_TOKEN"),
 });
 
-const email = (process.env.ADMIN_EMAIL || "admin@abc.local").toLowerCase();
+const email = (process.env.ADMIN_EMAIL || "admin@alpha.local").toLowerCase();
 const password = process.env.ADMIN_PASSWORD || "";
-const name = process.env.ADMIN_NAME || "ABC Admin";
+const name = process.env.ADMIN_NAME || "Alpha Admin";
 
 if (password.length < 8) {
   console.error("Set ADMIN_PASSWORD (8+ characters), e.g. ADMIN_PASSWORD=... npm run db:create-admin");

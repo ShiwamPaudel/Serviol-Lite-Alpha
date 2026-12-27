@@ -1,4 +1,4 @@
-# Serviol · Project notes
+# Serviol Lite · Project notes
 
 Reference for future work. Setup and deploy steps are in `README.md`.
 
@@ -6,7 +6,7 @@ Reference for future work. Setup and deploy steps are in `README.md`.
 
 Next.js 16 App Router (Turbopack), React 19, TypeScript strict, Tailwind v4 (tokens in `src/app/globals.css`),
 NextAuth v5 credentials with JWT sessions, Turso via `@tursodatabase/serverless`, Resend REST for email,
-Aakash SMS, `web-push`, pdfkit (standalone build), recharts (dashboard trend only), Vercel crons.
+Aakash SMS, `web-push`, pdfkit (standalone build), recharts (dashboard trend only), Netlify scheduled functions (`netlify/functions`).
 All business dates are Asia/Kathmandu: use `todayKey()` / `formatDate()` from `src/lib/utils.ts`.
 Dates are stored as AD `YYYY-MM-DD` always. Display follows Settings > Calendar (AD or BS):
 - `src/lib/calendar-mode.ts` holds the org-wide mode. `auth()` in `src/auth.ts` loads it per request
@@ -40,28 +40,16 @@ Dates are stored as AD `YYYY-MM-DD` always. Display follows Settings > Calendar 
 
 ## Workflows
 
-- **Closing a ticket.** Report-required service types (everything except General Visit and Breakdown (On-call
-  Addressed)) close only with a service report. Settings > Service reports switches two methods on or off
-  (`reportMethods()`; at least one always stays on):
-  - Digital: `POST /api/tickets/[id]/report`. The form is `src/components/service-report-form.tsx`, with both
-    signatures; structured fields go in `service_reports.Details` as JSON (`src/lib/report-details.ts`).
-  - Upload: `POST /api/tickets/[id]/report/upload` (multipart; photos compressed in the browser; 8 files and 4 MB
-    total, the Vercel body limit). Files are stored in Turso as base64 chunks (`service_report_files`,
-    `service_report_file_chunks`) and served at `/api/tickets/[id]/report/files/[fileId]`. To move to object storage,
-    change only `createReportFile`, `reportFiles` and `reportFileContent` in `src/lib/turso/service.ts`.
-  - Both go through `closeTicketWithReport` in `src/lib/ticket-lifecycle.ts`: number assigned, ticket closed, logged,
-    `afterTicketClosed` run, and the PDF or uploaded files emailed. Admins can re-send the email.
-- **Report numbers** (`ReportNo`, shown as "00012") come from the `report.lastNo` counter in `app_settings`, which
-  only increases, so deleted reports never free a number. A unique index guards against duplicates.
-- **Report PDF** (`src/lib/service-report-pdf.ts`) is a bordered A4 form headed by Settings > Organization
-  (`orgDetails()`). A typical report fits on one page; long text flows onto page 2.
+- **Closing a ticket** needs only remarks (`src/components/ticket-closure.tsx`). Serviol Lite has no service reports.
+- **Installations** record a client, a model and a number of units (`Units`), not serial numbers. One row can cover many units.
 - **SMS** (`src/lib/sms.ts`). A breakdown ticket created (ticket POST or planner) and a PMS ticket auto-created
   on its due date (cron) each send one SMS, if Settings > SMS is on and that event is on. Every attempt is logged
   in `sms_logs`.
 - **Follow-ups.** One row per closed ticket; admins toggle Pending / Done on `/followups`.
 - **Service center** (server actions in `src/lib/service-center-actions.ts`). Flow: send to service center →
   tasks (admins assign any engineer; engineers add their own) → mark repaired → deploy. The repair log is built
-  by `movementLog` in `src/components/service-center-panel.tsx`.
+  by `movementLog` in `src/components/service-center-panel.tsx`. Sending only some units splits them into their own
+  installation (`SplitFromID` on the movement); returning them to the same customer and department merges them back.
 - **Deletes** (Settings) refuse while records depend on the item: an institution with machines or tickets, a
   model in use, or a machine with tickets or service center history.
 - **Engineers** are never deleted. Resigning disables their login and keeps their history.
@@ -83,8 +71,8 @@ Dates are stored as AD `YYYY-MM-DD` always. Display follows Settings > Calendar 
   variant (it is tied to `data-theme`).
 - The theme is per device (localStorage `serviol-theme`: light, dark or system). `themeBootScript` in `src/lib/theme.ts`
   sets it in `<head>` before paint. The picker is `<ThemeChoice>`, in Settings > Appearance and on Profile.
-- The sidebar is always navy with `serviol-logo-white.png`. Elsewhere, the colour logo shows in light mode and the
-  white one in dark mode. Signature pads stay white in both themes, because the ink is dark.
+- The sidebar is always navy with `serviol-lite-logo-white.png`. Elsewhere, the colour logo shows in light mode and the
+  white one in dark mode.
 
 ## Known limits
 

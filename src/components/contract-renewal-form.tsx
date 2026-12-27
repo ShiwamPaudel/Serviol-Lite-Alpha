@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { DateInput } from "@/components/ui/date-input";
 import { Input } from "@/components/ui/input";
 import { SelectNative } from "@/components/ui/select";
-import { todayKey } from "@/lib/utils";
+import { todayKey, unitsLabel } from "@/lib/utils";
 import type { Customer, Machine } from "@/types/service";
 
 export function ContractRenewalForm({ customers, machines }: { customers: Customer[]; machines: Machine[] }) {
@@ -82,7 +82,7 @@ export function ContractRenewalForm({ customers, machines }: { customers: Custom
           <option value="">Choose machine</option>
           {customerMachines.map((machine) => (
             <option key={machine.MachineID} value={machine.MachineID}>
-              {[machine.Model, machine.SerialNumber, machine.Department].filter(Boolean).join(" - ")}
+              {[machine.Model, unitsLabel(machine.Units), machine.Department].filter(Boolean).join(" - ")}
             </option>
           ))}
         </SelectNative>
@@ -109,7 +109,7 @@ export function ContractRenewalForm({ customers, machines }: { customers: Custom
       </label>
       <label className="flex flex-col gap-1.5 lg:col-span-2">
         <span className="text-sm font-medium text-fg-2">Remarks</span>
-        <Input name="remarks" placeholder="Pricing, reagent terms (optional)" aria-label="Remarks" />
+        <Input name="remarks" placeholder="Pricing, gas refill or parts terms (optional)" aria-label="Remarks" />
       </label>
       <div className="flex justify-end border-t border-line pt-4 lg:col-span-2">
         <Button disabled={isSubmitting || !machineId}>

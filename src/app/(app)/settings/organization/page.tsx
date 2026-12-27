@@ -14,7 +14,7 @@ export default async function OrganizationSettingsPage() {
     <Card className="max-w-2xl">
       <CardHeader>
         <CardTitle>Organization</CardTitle>
-        <CardDescription>Printed at the top of every service report and used in report emails.</CardDescription>
+        <CardDescription>Your company name and contact details. The name is shown across the app.</CardDescription>
       </CardHeader>
       <CardContent>
         <OrganizationForm initial={organization} canEdit={canEdit} />
